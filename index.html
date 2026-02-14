@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Pass Pass Restaurant</title>
+<style>
+:root{
+  --rouge:#c40000;
+  --blanc:#ffffff;
+  --gris:#f6f6f6;
+  --noir:#111;
+}
+
+/* GLOBAL */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:var(--gris);color:#222;line-height:1.5}
+
+/* HEADER */
+header{
+  background:var(--rouge);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 25px;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  color:var(--blanc);
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+header h1{font-size:28px}
+header button{
+  background:var(--blanc);
+  color:var(--rouge);
+  font-weight:bold;
+  padding:8px 18px;
+  border-radius:25px;
+  border:none;
+  cursor:pointer;
+  transition:0.3s;
+}
+header button:hover{background:#f2f2f2;}
+
+/* MENU SECTIONS */
+section{padding:40px 20px}
+section h2{text-align:center;color:var(--rouge);margin-bottom:25px;font-size:28px;position:relative;}
+section h2::after{
+  content:"";
+  display:block;
+  width:60px;
+  height:3px;
+  background:var(--rouge);
+  margin:8px auto 0;
+  border-radius:2px;
+}
+
+/* MENU GRID */
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.menu-item{
+  background:var(--blanc);
+  padding:15px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 6px 15px rgba(0,0,0,.1);
+  transition:0.3s;
+  position:relative;
+}
+.menu-item:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.2);}
+.menu-item img{
+  width:100%;
+  height:160px;
+  object-fit:cover;
+  border-radius:12px;
+  transition:0.3s;
+}
+.menu-item:hover img{opacity:0.9;transform:scale(1.05);}
+.menu-item h3{margin:12px 0;color:var(--rouge);}
+.menu-item p{font-weight:bold;color:var(--rouge);}
+.menu-item button{
+  background:var(--rouge);
+  color:var(--blanc);
+  padding:8px 14px;
+  border-radius:25px;
+  margin-top:10px;
+  border:none;
+  cursor:pointer;
+  transition:0.3s;
+}
+.menu-item button:hover{background:#a30000;}
+
+/* PANIER */
+.cart{
+position:fixed;right:15px;top:100px;
+background:var(--noir);
+color:var(--blanc);
+padding:20px;
+border-radius:20px;
+width:280px;
+box-shadow:0 0 15px var(--rouge);
+z-index:999;
+}
+.cart h3{text-align:center;margin-bottom:15px;}
+.cart ul{list-style:none;padding:0;margin:0;max-height:300px;overflow-y:auto;}
+.cart li{display:flex;justify-content:space-between;margin-bottom:10px;padding:6px 8px;background:#222;border-radius:12px;}
+.cart li button{background:red;border:none;color:white;border-radius:12px;padding:2px 6px;cursor:pointer;}
+.cart p{margin-top:12px;font-weight:bold;}
+.cart button{width:100%;padding:10px;border:none;border-radius:25px;margin-top:10px;background:var(--rouge);color:white;font-weight:bold;cursor:pointer;transition:0.3s;}
+.cart button:hover{background:#a30000;}
+
+/* ADMIN PANEL */
+.adminPanel{
+display:none;
+position:fixed;
+top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,.95);
+overflow:auto;padding:30px;color:var(--blanc);
+z-index:1001;
+}
+.adminBox{
+background:var(--noir);
+padding:25px;
+border-radius:20px;
+max-width:600px;
+margin:auto;
+}
+input{padding:10px;margin:5px;width:95%;border-radius:12px;border:none;}
+.close{background:red;margin-top:10px;padding:8px 15px;border:none;border-radius:15px;color:white;cursor:pointer;}
+.action{margin:2px;padding:6px 10px;border:none;border-radius:12px;background:var(--rouge);color:white;cursor:pointer;}
+
+/* QR CODE */
+.qr{
+position:fixed;left:15px;bottom:15px;background:var(--blanc);
+padding:10px;border-radius:12px;
+box-shadow:0 0 10px var(--rouge);
+}
+
+/* SOCIAL */
+.social{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-top:30px;
+}
+.social a{
+color:white;
+background:var(--rouge);
+padding:12px;
+border-radius:50%;
+text-decoration:none;
+transition:0.3s;
+}
+.social a:hover{background:#a30000;}
+
+/* FOOTER */
+footer{text-align:center;padding:20px;background:var(--rouge);color:var(--blanc);margin-top:40px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .menu-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+  .cart{width:90%;top:auto;bottom:15px;right:50%;transform:translateX(50%);}
+}
+@media(max-width:480px){
+  header h1{font-size:22px;}
+  section h2{font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PASS PASS</h1>
+<button onclick="login()">Admin</button>
+</header>
+
+<!-- MENU STRUCTURÉ -->
+<section id="menu">
+  <h2>🥗 Salades</h2>
+  <div class="menu-grid" id="salades"></div>
+
+  <h2>🍖 Viandes & Plats</h2>
+  <div class="menu-grid" id="viandes"></div>
+
+  <h2>🐟 Poissons & Fruits de mer</h2>
+  <div class="menu-grid" id="poissons"></div>
+
+  <h2>🍔 Fast Food</h2>
+  <div class="menu-grid" id="fastfood"></div>
+
+  <h2>🍹 Cocktails & Boissons</h2>
+  <div class="menu-grid" id="boissons"></div>
+</section>
+
+</header><section id="menu">
+   <h2>Notre Menu</h2>
+   
+   <!-- 🥗 SALADES -->
+   <h2>🥗 Salades</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/saladevegetal.jpeg"><h3>Salade végétale</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladevegetarien.jpeg"><h3>Salade végétarien</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladeniçoise.jpeg"><h3>Salade niçoise</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladeexotique.jpeg"><h3>Salade exotique</h3><p>5000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladefruitsdemer.jpeg"><h3>Salade fruits de mer</h3><p>7000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladecesar.jpeg"><h3>Salade césar</h3><p>5000 FCFA</p></div>
+   <div class="menu-item"><img src="image/saladecompose.jpeg"><h3>Salade composé</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/salademix.jpeg"><h3>Salade Mix</h3><p>3000 FCFA</p></div>
+   </div>
+   
+   <!-- 🍖 VIANDES & PLATS -->
+   <h2>🍖 Viandes & Plats</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/filetdeboeuf.jpeg"><h3>Filet de boeuf / poivre vert</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/filetdepoulet.jpeg"><h3>Filet de poulet</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/soupedelegumes.jpeg"><h3>Soupe de légumes</h3><p>5000 FCFA</p></div>
+   <div class="menu-item"><img src="image/blanquettedepoulet.jpeg"><h3>Blanquette de poulet</h3><p>7000 FCFA</p></div>
+   <div class="menu-item"><img src="image/brochettedepoulet.jpeg"><h3>Brochette de poulet</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/brochettedekefta.jpeg"><h3>Brochette de kefta</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/spaghettisbolognaise.jpeg"><h3>Spaghettis bolognaise</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/blancdepouletaucurry.jpeg"><h3>Blanc de poulet au curry</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pouletfrites.jpeg"><h3>1/4 de poulet + frites</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pouletalacremedechampignons.jpeg"><h3>Poulet à la créme de champignons</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pouletpanesaucetomate.jpeg"><h3>Poulet pané sauce tomate</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pigeon.jpeg"><h3>Pigeon</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/dibipoulet.jpeg"><h3>Dibi poulet</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/gratin.jpeg"><h3>Gratin</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/boeufauxlegumessautés .jpeg"><h3>Boeuf aux légumes sautées</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/couscousmarocain.jpeg"><h3>Couscous marocain</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/navarinviandeaupoulet.jpeg"><h3>Navarin viande au poulet</h3><p>10000 FCFA</p></div>
+   </div>
+   
+   <!-- 🐟 POISSONS & FRUITS DE MER -->
+   <h2>🐟 Poissons & Fruits de mer</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/dauradegrille.jpeg"><h3>Daurade grillé</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/merougrille.jpeg"><h3>Thioff (mérou) grillé</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/capitainegrille.jpeg"><h3>Capitaine grillé</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/crevetteindienne.jpeg"><h3>Crevette à l'indienne</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/crevettesauteeail.jpeg"><h3>Crevette sautées à l'ail</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/cameron.jpeg"><h3>Cameron</h3><p>18000 FCFA</p></div>
+   <div class="menu-item"><img src="image/gambas.jpeg"><h3>Gambas</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/solmeuniere.jpeg"><h3>Sol meuniére</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/lotteaucurry.jpeg"><h3>Lotte au curry</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/lottealacremedecitron.jpeg"><h3>Lotte à la crème citron</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/brochettedefruitsmer.jpeg"><h3>Brochette de fruits de mer</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/calamar.jpeg"><h3>Calamar sauté à (sauce tomate)</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/calamarsaute.jpeg"><h3>Calamar sauté à l'ail</h3><p>10000 FCFA</p></div>
+   <div class="menu-item"><img src="image/spaghettiscreme.jpeg"><h3>Spaghettis créme de mer</h3><p>10000 FCFA</p></div>
+   </div>
+   
+   <!-- 🇸🇳 PLATS SÉNÉGALAIS -->
+   <h2>🇸🇳 Plats Sénégalais</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/thieboudiene.jpeg"><h3>Thiébou diéne</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/yassapoulet.jpeg"><h3>Yassa poulet</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/cestbon.jpeg"><h3>C'est bon</h3><p>8000 FCFA</p></div>
+   <div class="menu-item"><img src="image/dakhine.jpeg"><h3>Dakhine</h3><p>5000 FCFA</p></div>
+   <div class="menu-item"><img src="image/sakasaka.jpeg"><h3>Mboroké (saka saka)</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/soupekandia.jpeg"><h3>Soupe Kandia</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/paella.jpeg"><h3>Paella</h3><p>8000 FCFA</p></div>
+   </div>
+   
+   <!-- 🍔 FAST FOOD -->
+   <h2>🍔 Fast Food</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/kfc.jpeg"><h3>Kfc + frites</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/croquemonsieur.jpeg"><h3>Croque monsieur</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/croqueauthon.jpeg"><h3>Croque au thon</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/sandwichpoulet.jpeg"><h3>Sandwich poulet</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/thon.jpeg"><h3>Sandwich thon au crudités</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/fatayacomplet.jpeg"><h3>Fataya complet</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/painomelette.jpeg"><h3>Pain ommelette frites</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/frites.jpeg"><h3>Plateau frites</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/tacospoulet.jpeg"><h3>Tacos poulet</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/tacosviande.jpeg"><h3>Tacos viande</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/burger.jpeg"><h3>Hamburger</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/chikenB.jpeg"><h3>Chiken burger</h3><p>2500 FCFA</p></div>
+   <div class="menu-item"><img src="image/cheeseBurger.jpeg"><h3>Cheese burger</h3><p>2500 FCFA</p></div>
+   <div class="menu-item"><img src="image/chawarma.jpeg"><h3>Chawarma</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/omeletten.jpeg"><h3>Ommelette norvégien</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/omelettef.jpeg"><h3>Ommelette Française</h3><p>2500 FCFA</p></div>
+   </div>
+   
+   <!-- 🍰 SUCRÉ / SALÉ -->
+   <h2>🍰 Sucré & Salé</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/minifataya.jpeg"><h3>Mini fataya (minimum 4)</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/nems.jpeg"><h3>Nems (minimum 4)</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/beignetcrevette.jpeg"><h3>Beignet crevette (minimum 4)</h3><p>500 FCFA</p></div>
+   <div class="menu-item"><img src="image/minipizza.jpeg"><h3>Mini pizza</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/oriental.jpeg"><h3>Pizza oriental</h3><p>8000 FCFA</p></div>
+   <div class="menu-item"><img src="image/margarita.jpeg"><h3>Pizza margarita</h3><p>6000 FCFA</p></div>
+   <div class="menu-item"><img src="image/reine.jpeg"><h3>pizza reine</h3><p>7000 FCFA</p></div>
+   <div class="menu-item"><img src="image/exotique.jpeg"><h3>Pizza exotique au poulet grilé</h3><p>8000 FCFA</p></div>
+   <div class="menu-item"><img src="image/gouffre.jpeg"><h3>Goufres salées</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/goufrenutella.jpeg"><h3>Goufres nutella</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/bublenutella.jpeg"><h3>Buble Nutella</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/crepes.jpeg"><h3>Crepes Nutella</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/brjc.jpeg"><h3>Buble royal poulet fromage champignons</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/fromagecham.jpeg"><h3>Buble royal jambon fromage champignons</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/speculos.jpeg"><h3>Crepes spéculoos</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/confiture.jpeg"><h3>Crepes confiture</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/sucrees.jpeg"><h3>Crepes sucré</h3><p>1000 FCFA</p></div>
+   <div class="menu-item"><img src="image/banane.jpeg"><h3>Crepes Nutella banane</h3><p>2500 FCFA</p></div>
+   <div class="menu-item"><img src="image/crepessalees.jpeg"><h3>Crepes sallé</h3><p>2500 FCFA</p></div>
+   <div class="menu-item"><img src="image/simple.jpeg"><h3>Chawarma simple</h3><p>1500 FCFA</p></div>
+   <div class="menu-item"><img src="image/complet.jpeg"><h3>Chawarma complet</h3><p>2500 FCFA</p></div>
+   </div>
+   
+   <!-- 🥤 MILK-SHAKES -->
+   <h2>🥤 Milk-shakes</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/cafeglace.jpeg"><h3>Chocolat café glacé</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/chocolatbanane.jpeg"><h3>Chocolat lait banane</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/carasol.jpeg"><h3>Lait carasol banane</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/fraiselait.jpeg"><h3>Fraise lait</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/vanille.jpeg"><h3>vanille cookies lait</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/oreo.jpeg"><h3>Oreo chocolat lait banane</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/cocovanille.jpeg"><h3>Exotique lait de coco vanille</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/sucredecane.jpeg"><h3>Sucre de canne</h3><p>3000 FCFA</p></div>
+   </div>
+   
+   <!-- 🍹 COCKTAILS -->
+   <h2>🍹 Cocktails</h2>
+   <div class="menu-grid">
+   <div class="menu-item"><img src="image/citron.jpeg"><h3>citron préssé</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/orange.jpeg"><h3>Jus d'orange préssé</h3><p>2000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pompelemouss.jpeg"><h3>Jus de pompelmouss préssé</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/diablomenth.jpeg"><h3>Diablo Menth</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/mojito.jpeg"><h3>Mojito</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/mojitopassion.jpeg"><h3>Mojito passion</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/pastéque.jpeg"><h3>Mojito Pastèque</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/kiwi.jpeg"><h3>Mojito Kiwi</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/fraise.jpeg"><h3>Diablo fraise</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/mangue.jpeg"><h3>Diablo mangue</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/orangeananas.jpeg"><h3>Orange ananas</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/ananas.jpeg"><h3>Cocktail ananas</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/citronpastéque.jpeg"><h3>Pastéque citron</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/corange.jpeg"><h3>Orange</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/clementineananas.jpeg"><h3>Clémentine ananas</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/menthaulait.jpeg"><h3>Menth au lait</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/porange.jpeg"><h3>Passion Orange</h3><p>3000 FCFA</p></div>
+   <div class="menu-item"><img src="image/maad.jpeg"><h3>Maad passion</h3><p>3000 FCFA</p></div>
+   </div>
+<section id="commande">
+  <h2>🧾 Commander via WhatsApp</h2>
+
+  <form onsubmit="envoyerWhatsApp(); return false;"
+        style="max-width:500px;margin:auto;text-align:center;">
+
+    <input id="nom" type="text" placeholder="Votre nom"
+           required style="width:100%;padding:12px;margin:8px 0;">
+
+    <input id="tel" type="tel" placeholder="Votre numéro"
+           required style="width:100%;padding:12px;margin:8px 0;">
+
+    <input id="plat" type="text" placeholder="Plat commandé"
+           required style="width:100%;padding:12px;margin:8px 0;">
+
+    <textarea id="adresse" placeholder="Adresse de livraison"
+              required style="width:100%;padding:12px;margin:8px 0;"></textarea>
+
+    <button class="btn" type="submit">
+      📲 Envoyer la commande
+    </button>
+  </form>
+</section>
+
+<!-- ADMIN PANEL -->
+<div class="adminPanel" id="panel">
+  <div class="adminBox">
+  <h2>Dashboard Admin</h2>
+  <input id="nomPlat" placeholder="Nom plat">
+  <input id="prixPlat" placeholder="Prix">
+  <input id="imgPlat" placeholder="URL image">
+  <input id="catPlat" placeholder="Catégorie (salades,viandes,poissons,fastfood,boissons)">
+  <button onclick="addPlat()">Ajouter plat</button>
+  <hr>
+  <div id="listAdmin"></div>
+  <button class="close" onclick="closeAdmin()">Fermer</button>
+  </div>
+  </div>
+
+<!-- QR CODE -->
+<div class="qr">
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" id="qr">
+</div>
+
+<footer>
+<p>📍 Mbour / Saly — 📞 +221 77 382 48 48</p>
+<div class="social">
+<a href="#">IG</a>
+<a href="#">FB</a>
+<a href="#">TT</a>
+</div>
+</footer>
+
+<script>
+// DATA
+let menu = JSON.parse(localStorage.getItem("menu")) || [
+  {name:"Salade Végétale",price:3000,img:"image/saladevegetal.jpeg",cat:"salades"},
+  {name:"Filet de boeuf",price:10000,img:"image/filetdeboeuf.jpeg",cat:"viandes"},
+  {name:"Daurade grillé",price:10000,img:"image/dauradegrille.jpeg",cat:"poissons"},
+  {name:"Burger",price:1500,img:"image/burger.jpeg",cat:"fastfood"},
+  {name:"Mojito",price:3000,img:"image/mojito.jpeg",cat:"boissons"}
+];
+
+let cart=[];
+
+// LOCALSTORAGE
+function save(){localStorage.setItem("menu",JSON.stringify(menu))}
+
+// RENDER MENU
+function render(){
+  let cats=["salades","viandes","poissons","fastfood","boissons"];
+  cats.forEach(c=>{
+    let html="";
+    menu.filter(p=>p.cat==c).forEach((p,i)=>{
+      html+=`<div class="menu-item">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p>${p.price} FCFA</p>
+        <button onclick="addCart(${i})">Ajouter</button>
+      </div>`;
+    });
+    document.getElementById(c).innerHTML=html;
+  });
+  renderAdmin();
+}
+render();
+
+// PANIER
+function addCart(i){
+  let item=menu[i];
+  let exist=cart.find(c=>c.name===item.name);
+  if(exist) exist.qty+=1;
+  else cart.push({...item,qty:1});
+  updateCart();
+}
+
+function updateCart(){
+  let list="",total=0;
+  cart.forEach((p,index)=>{
+    list+=`<li>${p.name} x${p.qty} 
+    <button onclick="removeCart(${index})">❌</button></li>`;
+    total+=p.price*p.qty;
+  });
+  cartList.innerHTML=list;
+  document.getElementById("total").textContent=total;
+}
+
+function removeCart(i){cart.splice(i,1);updateCart()}
+
+function sendWhatsApp(){
+  if(cart.length==0)return alert("Panier vide");
+  let msg="Commande PASS PASS%0A%0A";
+  cart.forEach(p=>msg+=`${p.name} x${p.qty} - ${p.price*p.qty} FCFA%0A`);
+  window.open("https://wa.me/221773824848?text="+msg);
+}
+
+function printInvoice(){
+  let w=window.open();
+  let html="<h2>Facture PASS PASS</h2>";
+  let total=0;
+  cart.forEach(p=>{html+=`${p.name} x${p.qty} - ${p.price*p.qty} FCFA<br>`;total+=p.price*p.qty;});
+  html+=`<h3>Total : ${total} FCFA</h3>`;
+  w.document.write(html);
+  w.print();
+}
+
+// ADMIN
+let password="1234";
+function login(){
+  let pass=prompt("Mot de passe admin");
+  if(pass===password) document.getElementById("panel").style.display="block";
+}
+function closeAdmin(){panel.style.display="none"}
+
+function renderAdmin(){
+  let html="";
+  menu.forEach((p,i)=>{
+    html+=`${p.name} (${p.cat}) - ${p.price} 
+    <button class="action" onclick="edit(${i})">✏</button>
+    <button class="action" onclick="del(${i})">🗑</button><br>`;
+  });
+  listAdmin.innerHTML=html;
+}
+
+function addPlat(){
+  let name=nomPlat.value, price=parseInt(prixPlat.value), img=imgPlat.value, cat=catPlat.value;
+  if(!name||!price||!cat)return alert("Remplissez tous les champs");
+  menu.push({name,price,img,cat});
+  save(); render();
+  nomPlat.value=prixPlat.value=imgPlat.value=catPlat.value="";
+}
+
+function del(i){menu.splice(i,1);save();render()}
+function edit(i){
+  let name=prompt("Nom",menu[i].name),
+      price=prompt("Prix",menu[i].price),
+      img=prompt("Image URL",menu[i].img),
+      cat=prompt("Catégorie",menu[i].cat);
+  menu[i]={name,price:parseInt(price),img,cat};
+  save(); render();
+}
+// PANIER
+function addCart(i){
+  let item = menu[i];
+  let exist = cart.find(c => c.name === item.name);
+  if(exist) exist.qty += 1;
+  else cart.push({...item, qty: 1});
+  updateCart();
+}
+
+function updateCart(){
+  let list = "", total = 0;
+  cart.forEach((p, index) => {
+    list += `<li>${p.name} x${p.qty} 
+      <button onclick="removeCart(${index})">❌</button>
+    </li>`;
+    total += p.price * p.qty;
+  });
+  document.getElementById("cartList").innerHTML = list;
+  document.getElementById("total").textContent = total;
+}
+
+function removeCart(i){
+  cart.splice(i,1);
+  updateCart();
+}
+
+// COMMANDE WHATSAPP
+function sendWhatsApp(){
+  if(cart.length === 0) return alert("Votre panier est vide !");
+  
+  let message = "🧾 NOUVELLE COMMANDE - PASS PASS%0A%0A";
+  cart.forEach(p => {
+    message += `${p.name} x${p.qty} - ${p.price * p.qty} FCFA%0A`;
+  });
+  
+  let numeroRestaurant = "221773824848"; // ton numéro WhatsApp
+  let url = "https://wa.me/" + numeroRestaurant + "?text=" + message;
+
+  // Ouvre WhatsApp
+  window.open(url, "_blank");
+
+  // Vider le panier après envoi
+  cart = [];
+  updateCart();
+}
+
+// QR CODE
+document.getElementById("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data="+encodeURIComponent(location.href);
+function envoyerWhatsApp() {
+  let nom = document.getElementById("nom").value;
+  let tel = document.getElementById("tel").value;
+  let plat = document.getElementById("plat").value;
+  let adresse = document.getElementById("adresse").value;
+
+  let message =
+    "🧾 NOUVELLE COMMANDE - PASS PASS%0A%0A" +
+    "👤 Nom : " + nom + "%0A" +
+    "📞 Téléphone : " + tel + "%0A" +
+    "🍽️ Plat : " + plat + "%0A" +
+    "📍 Adresse : " + adresse;
+
+  let numeroRestaurant = "221773824848";
+
+  let url = "https://wa.me/" + numeroRestaurant + "?text=" + message;
+
+  window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
